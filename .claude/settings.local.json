@@ -5,7 +5,8 @@
       "Bash(npm install:*)",
       "Bash(ng generate:*)",
       "Bash(npm run build:*)",
-      "Bash(npm start)"
+      "Bash(npm start)",
+      "Bash(find:*)"
     ],
     "deny": [],
     "ask": []

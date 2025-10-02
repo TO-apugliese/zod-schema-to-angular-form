@@ -13,7 +13,7 @@
 - [Production Considerations](#production-considerations)
 - [Common Anti-Patterns](#common-anti-patterns)
 
-← [Zurück zum Hauptcheatsheet](../ZOD_CHEATSHEET.md)
+← [Zurück zum Hauptcheatsheet](./README.md)
 
 ---
 
@@ -1049,4 +1049,4 @@ setInterval(() => {
 - Überkomplexe Schemas ohne Aufteilung
 - Memory Leaks durch unbegrenzte Caches
 
-← [Zurück zum Hauptcheatsheet](../ZOD_CHEATSHEET.md)
+← [Zurück zum Hauptcheatsheet](./README.md)

@@ -14,7 +14,7 @@
 - [State Management Integration](#state-management-integration)
 - [Best Practices](#best-practices)
 
-← [Zurück zum Hauptcheatsheet](../ZOD_CHEATSHEET.md)
+← [Zurück zum Hauptcheatsheet](./README.md)
 
 ---
 
@@ -926,4 +926,4 @@ const betterOrganization = z.discriminatedUnion("category", [
 
 **Best Practice**: Verwende **Discriminated Unions** für Objekte mit verschiedenen "Varianten", **Simple Unions** für primitive Alternativen!
 
-← [Zurück zum Hauptcheatsheet](../ZOD_CHEATSHEET.md)
+← [Zurück zum Hauptcheatsheet](./README.md)

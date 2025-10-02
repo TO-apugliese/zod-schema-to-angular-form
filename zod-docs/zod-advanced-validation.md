@@ -11,7 +11,7 @@
 - [Async Validation](#async-validation)
 - [Performance Considerations](#performance-considerations)
 
-← [Zurück zum Hauptcheatsheet](../ZOD_CHEATSHEET.md)
+← [Zurück zum Hauptcheatsheet](./README.md)
 
 ---
 
@@ -595,4 +595,4 @@ const badSchema = z.string()
   .min(1, "Required");
 ```
 
-← [Zurück zum Hauptcheatsheet](../ZOD_CHEATSHEET.md)
+← [Zurück zum Hauptcheatsheet](./README.md)

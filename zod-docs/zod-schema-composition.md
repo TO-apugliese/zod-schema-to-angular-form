@@ -13,7 +13,7 @@
 - [Praktische Patterns](#praktische-patterns)
 - [Versionierte APIs](#versionierte-apis)
 
-← [Zurück zum Hauptcheatsheet](../ZOD_CHEATSHEET.md)
+← [Zurück zum Hauptcheatsheet](./README.md)
 
 ---
 
@@ -646,4 +646,4 @@ const userSchema: z.ZodSchema<User> = z.lazy(() => z.object({
 }));
 ```
 
-← [Zurück zum Hauptcheatsheet](../ZOD_CHEATSHEET.md)
+← [Zurück zum Hauptcheatsheet](./README.md)

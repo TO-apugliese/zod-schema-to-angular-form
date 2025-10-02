@@ -1,6 +1,7 @@
 import { z } from 'zod';
+import { FormControlsOf, TypedFormGroup } from '../types/form-control.types';
 
-export const UserFormSchema = z.object({
+export const PublicFormSchema = z.object({
   firstName: z
     .string()
     .min(1, 'First name is required')
@@ -11,7 +12,8 @@ export const UserFormSchema = z.object({
   lastName: z
     .string()
     .max(50, 'Last name must not exceed 50 characters')
-    .regex(/^[a-zA-ZÄÖÜäöüß\s-]*$/, 'Last name can only contain letters, spaces, and hyphens'),
+    .regex(/^[a-zA-ZÄÖÜäöüß\s-]*$/, 'Last name can only contain letters, spaces, and hyphens')
+    .optional(), // Explicitly optional field
 
   birthDate: z
     .string()
@@ -72,4 +74,6 @@ export const UserFormSchema = z.object({
   path: ["lastName"] // Fehler wird auf lastName-Feld angezeigt
 });
 
-export type UserForm = z.infer<typeof UserFormSchema>;
+export type UserForm = z.infer<typeof PublicFormSchema>;
+
+export type UserFormGroup = TypedFormGroup<UserForm>;

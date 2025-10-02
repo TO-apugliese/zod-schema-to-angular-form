@@ -1,0 +1,221 @@
+<div class="user-form-container">
+  <h2>Public Form</h2>
+  <p class="subtitle">Powered by Zod + Angular Reactive Forms Integration</p>
+
+  <div class="user-form">
+    <!-- Personal Information Section -->
+    <div class="form-section">
+      <h3>Personal Information</h3>
+
+      <div class="form-row">
+        <div class="form-field">
+          <label for="firstName">First Name *</label>
+          <input
+            id="firstName"
+            type="text"
+            [formControl]="publicForm.controls.firstName"
+            [class.error]="publicForm.controls.firstName.invalid && publicForm.controls.firstName.touched"
+            placeholder="Enter your first name"
+          />
+          @if (publicForm.controls.firstName.invalid && publicForm.controls.firstName.touched) {
+            <div class="error-messages">
+              @for (error of getControlErrors(publicForm.controls.firstName); track error) {
+                <div class="error-message">{{ error }}</div>
+              }
+            </div>
+          }
+        </div>
+
+        <div class="form-field">
+          <label for="lastName">Last Name *</label>
+          <input
+            id="lastName"
+            type="text"
+            [formControl]="publicForm.controls.lastName"
+            [class.error]="publicForm.controls.lastName.invalid && publicForm.controls.lastName.touched"
+            placeholder="Enter your last name"
+          />
+          @if (publicForm.controls.lastName.invalid && publicForm.controls.lastName.touched) {
+            <div class="error-messages">
+              @for (error of getControlErrors(publicForm.controls.lastName); track error) {
+                <div class="error-message">{{ error }}</div>
+              }
+            </div>
+          }
+        </div>
+      </div>
+
+      <div class="form-field">
+        <label for="birthDate">Birth Date *</label>
+        <input
+          id="birthDate"
+          type="date"
+          [formControl]="publicForm.controls.birthDate"
+          [class.error]="publicForm.controls.birthDate.invalid && publicForm.controls.birthDate.touched"
+        />
+        @if (publicForm.controls.birthDate.invalid && publicForm.controls.birthDate.touched) {
+          <div class="error-messages">
+            @for (error of getControlErrors(publicForm.controls.birthDate); track error) {
+              <div class="error-message">{{ error }}</div>
+            }
+          </div>
+        }
+      </div>
+    </div>
+
+    <!-- Address Section -->
+    <div class="form-section">
+      <h3>Address Information</h3>
+
+      <div class="form-field">
+        <label for="street">Street Address *</label>
+        <input
+          id="street"
+          type="text"
+          [formControl]="publicForm.controls.address.controls.street"
+          [class.error]="publicForm.controls.address.controls.street.invalid && publicForm.controls.address.controls.street.touched"
+          placeholder="Enter your street address"
+        />
+        @if (publicForm.controls.address.controls.street.invalid && publicForm.controls.address.controls.street.touched) {
+          <div class="error-messages">
+            @for (error of getControlErrors(publicForm.controls.address.controls.street); track error) {
+              <div class="error-message">{{ error }}</div>
+            }
+          </div>
+        }
+      </div>
+
+      <div class="form-row">
+        <div class="form-field">
+          <label for="city">City *</label>
+          <input
+            id="city"
+            type="text"
+            [formControl]="publicForm.controls.address.controls.city"
+            [class.error]="publicForm.controls.address.controls.city.invalid && publicForm.controls.address.controls.city.touched"
+            placeholder="Enter your city"
+          />
+          @if (publicForm.controls.address.controls.city.invalid && publicForm.controls.address.controls.city.touched) {
+            <div class="error-messages">
+              @for (error of getControlErrors(publicForm.controls.address.controls.city); track error) {
+                <div class="error-message">{{ error }}</div>
+              }
+            </div>
+          }
+        </div>
+
+        <div class="form-field">
+          <label for="postalCode">Postal Code *</label>
+          <input
+            id="postalCode"
+            type="text"
+            [formControl]="publicForm.controls.address.controls.postalCode"
+            [class.error]="publicForm.controls.address.controls.postalCode.invalid && publicForm.controls.address.controls.postalCode.touched"
+            placeholder="12345"
+            maxlength="5"
+          />
+          @if (publicForm.controls.address.controls.postalCode.invalid && publicForm.controls.address.controls.postalCode.touched) {
+            <div class="error-messages">
+              @for (error of getControlErrors(publicForm.controls.address.controls.postalCode); track error) {
+                <div class="error-message">{{ error }}</div>
+              }
+            </div>
+          }
+        </div>
+      </div>
+
+      <div class="form-field">
+        <label for="country">Country *</label>
+        <input
+          id="country"
+          type="text"
+          [formControl]="publicForm.controls.address.controls.country"
+          [class.error]="publicForm.controls.address.controls.country.invalid && publicForm.controls.address.controls.country.touched"
+          placeholder="Enter your country"
+        />
+        @if (publicForm.controls.address.controls.country.invalid && publicForm.controls.address.controls.country.touched) {
+          <div class="error-messages">
+            @for (error of getControlErrors(publicForm.controls.address.controls.country); track error) {
+              <div class="error-message">{{ error }}</div>
+            }
+          </div>
+        }
+      </div>
+    </div>
+
+    <!-- Submit Section -->
+    <div class="form-actions">
+      <div class="button-group">
+        <button
+          type="button"
+          class="submit-button"
+          (click)="onSubmit()"
+          [disabled]="!publicForm.valid || isSubmitting"
+        >
+          @if (isSubmitting) {
+            <span>Submitting...</span>
+          }
+          @if (!isSubmitting) {
+            <span>Submit Registration</span>
+          }
+        </button>
+
+        <button
+          type="button"
+          class="reset-button"
+          (click)="onReset()"
+          [disabled]="!publicForm.dirty"
+        >
+          Reset Form
+        </button>
+      </div>
+
+      <div class="form-status">
+        @if (publicForm.valid) {
+          <p class="status-valid">✓ Form is valid</p>
+        }
+        @if (!publicForm.valid && publicForm.touched) {
+          <p class="status-invalid">⚠ Please fix the errors above</p>
+        }
+        @if (publicForm.dirty && !publicForm.touched) {
+          <p class="status-info">ℹ Form has been modified</p>
+        }
+      </div>
+    </div>
+
+    <!-- Debug Information (for development) -->
+    @if (true) {
+      <div class="debug-info">
+        <h4>Debug Information (Direct FormGroup Access)</h4>
+        <div class="debug-section">
+          <strong>Form Value:</strong>
+          <pre>{{ publicForm.value | json }}</pre>
+        </div>
+        <div class="debug-section">
+          <strong>Form Validation State:</strong>
+          <pre>{{ publicForm.status | json }}</pre>
+        </div>
+        <div class="debug-section">
+          <strong>FormGroup State Flags:</strong>
+          <ul>
+            <li>Valid: {{ publicForm.valid }}</li>
+            <li>Dirty: {{ publicForm.dirty }}</li>
+            <li>Touched: {{ publicForm.touched }}</li>
+            <li>Pristine: {{ publicForm.pristine }}</li>
+            <li>Pending: {{ publicForm.pending }}</li>
+            <li>Submitting: {{ isSubmitting }}</li>
+          </ul>
+        </div>
+        <div class="debug-section">
+          <strong>Individual Control States:</strong>
+          <ul>
+            <li>FirstName Valid: {{ publicForm.controls.firstName.valid }}</li>
+            <li>LastName Valid: {{ publicForm.controls.lastName.valid }}</li>
+            <li>BirthDate Valid: {{ publicForm.controls.birthDate.valid }}</li>
+            <li>Address Valid: {{ publicForm.controls.address.valid }}</li>
+          </ul>
+        </div>
+      </div>
+    }
+  </div>
+</div>

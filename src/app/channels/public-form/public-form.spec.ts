@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { UserForm } from './user-form';
+import { PublicForm } from './public-form';
 
-describe('UserForm', () => {
-  let component: UserForm;
-  let fixture: ComponentFixture<UserForm>;
+describe('PublicForm', () => {
+  let component: PublicForm;
+  let fixture: ComponentFixture<PublicForm>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [UserForm]
+      imports: [PublicForm]
     })
     .compileComponents();
 
-    fixture = TestBed.createComponent(UserForm);
+    fixture = TestBed.createComponent(PublicForm);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

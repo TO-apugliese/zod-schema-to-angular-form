@@ -21,11 +21,11 @@
 - [Angular Integration](#-angular-integration)
 
 ### 📖 **Erweiterte Themen** (Separate Dateien)
-- [Advanced Validation](./docs/zod-advanced-validation.md) - `.refine()`, `.transform()`, `.superRefine()`
-- [Schema Composition](./docs/zod-schema-composition.md) - Erweitern, Merging, Pick/Omit
-- [Unions & Discriminated Unions](./docs/zod-unions-discriminated.md) - Polymorphe Datenstrukturen
-- [Practical Examples](./docs/zod-practical-examples.md) - Real-World Use Cases
-- [Performance & Best Practices](./docs/zod-performance-best-practices.md) - Optimierung & Patterns
+- [Advanced Validation](./zod-advanced-validation.md) - `.refine()`, `.transform()`, `.superRefine()`
+- [Schema Composition](./zod-schema-composition.md) - Erweitern, Merging, Pick/Omit
+- [Unions & Discriminated Unions](./zod-unions-discriminated.md) - Polymorphe Datenstrukturen
+- [Practical Examples](./zod-practical-examples.md) - Real-World Use Cases
+- [Performance & Best Practices](./zod-performance-best-practices.md) - Optimierung & Patterns
 
 ---
 
@@ -565,40 +565,66 @@ const customSchema = z.object({
 
 ## 🔗 Angular Integration
 
-Siehe die aktuelle Implementierung in `src/app/services/zod-form.service.ts` für ein vollständiges Beispiel:
+Siehe die aktuelle Implementierung in `src/app/services/channel-model.service.ts` für ein vollständiges Beispiel:
 
-### **ZodFormService Usage**
+### **ChannelModelService Usage**
 ```typescript
-// In der Komponente
-constructor(private zodFormService: ZodFormService) {}
+// 1. App Config Setup
+import { channelModelProvider } from '../providers/channel-model.provider';
 
-ngOnInit(): void {
-  // FormGroup erstellen
-  this.userForm = this.zodFormService.createForm(
-    'user-form',
-    UserFormSchema,
-    { firstName: 'John' } // Optional: Initial Data
-  );
-}
+export const appConfig: ApplicationConfig = {
+  providers: [
+    ...channelModelProvider({ publicSchema: UserFormSchema })
+  ]
+};
 
-// Validierung
-onSubmit(): void {
-  const result = this.zodFormService.validateForm<UserForm>('user-form');
+// 2. Component mit DI
+import { PUBLIC_MODEL_TOKEN } from '../providers/channel-model.provider';
 
-  if (result.success) {
-    console.log('Valid data:', result.data);
-  } else {
-    console.log('Errors:', result.errors);
+export class UserFormComponent {
+  userForm: UserFormGroup = inject(PUBLIC_MODEL_TOKEN);
+
+  // Standard Angular Validation
+  onSubmit(): void {
+    if (this.userForm.valid) {
+      const data: PublicForm = this.userForm.getRawValue();
+      console.log('Valid data:', data);
+    } else {
+      this.userForm.markAllAsTouched(); // Zeige alle Fehler
+    }
   }
-}
 
-// Field Errors für Template
-hasError(field: string): boolean {
-  return this.zodFormService.hasFieldError('user-form', field);
-}
+  // Field Errors direkt über FormControl API
+  hasError(field: string): boolean {
+    const control = this.userForm.get(field);
+    return control ? control.invalid && control.touched : false;
+  }
 
-getErrors(field: string): string[] {
-  return this.zodFormService.getFieldErrors('user-form', field);
+  getErrors(field: string): string[] {
+    const control = this.userForm.get(field);
+    if (!control?.errors) return [];
+
+    const errors: string[] = [];
+    if (control.errors['required']) errors.push('This field is required');
+    if (control.errors['zodValidation']) errors.push(control.errors['zodValidation'].message);
+
+    return errors;
+  }
+
+  // Type-safe Form Access
+  get firstName() { return this.userForm.controls.firstName; }  // FormControl<string>
+  get address() { return this.userForm.controls.address; }      // FormGroup<AddressControls>
+}
+```
+
+### **Verfügbare Channels**
+```typescript
+enum Channel {
+  LOGIN = 'login-channel',
+  PUBLIC = 'public-channel',
+  AGENT = 'agent-channel',
+  USER_REGISTRATION = 'user-registration-channel',
+  SUPPORT = 'support-channel'
 }
 ```
 
@@ -647,4 +673,4 @@ const loginSchema = z.object({
 
 ---
 
-**💡 Fazit**: Dieser Cheatsheet deckt 90% der täglichen Zod-Verwendung ab. Für komplexe Scenarios siehe die [Advanced Documentation](./docs/zod-advanced-validation.md)!
+**💡 Fazit**: Dieser Cheatsheet deckt 90% der täglichen Zod-Verwendung ab. Für komplexe Scenarios siehe die [Advanced Documentation](./zod-advanced-validation.md)!

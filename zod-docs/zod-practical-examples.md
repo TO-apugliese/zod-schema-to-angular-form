@@ -14,7 +14,7 @@
 - [CMS & Content Validation](#cms--content-validation)
 - [Integration Patterns](#integration-patterns)
 
-← [Zurück zum Hauptcheatsheet](../ZOD_CHEATSHEET.md)
+← [Zurück zum Hauptcheatsheet](./README.md)
 
 ---
 
@@ -1298,4 +1298,4 @@ const investmentPortfolioSchema = z.object({
 });
 ```
 
-← [Zurück zum Hauptcheatsheet](../ZOD_CHEATSHEET.md)
+← [Zurück zum Hauptcheatsheet](./README.md)
