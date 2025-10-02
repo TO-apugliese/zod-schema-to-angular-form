@@ -2,7 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { UserFormSchema, UserForm as UserFormType } from '../schemas/user-form.schema';
-import { ZodFormService } from '../services/zod-form.service';
+import { ChannelFormService } from '../services/zod-form.service';
 
 @Component({
   selector: 'app-user-form',
@@ -11,17 +11,17 @@ import { ZodFormService } from '../services/zod-form.service';
   styleUrl: './user-form.scss'
 })
 export class UserForm implements OnInit {
-  private readonly FORM_ID = 'user-registration-form';
+  private readonly CHANNEL_ID = 'user-registration-channel';
 
   userForm!: FormGroup;
   isSubmitting = false;
 
-  constructor(private zodFormService: ZodFormService) {}
+  constructor(private channelFormService: ChannelFormService) {}
 
   ngOnInit(): void {
-    // Create form using the service - get FormGroup directly
-    this.userForm = this.zodFormService.createForm(
-      this.FORM_ID,
+    // Create channel form using the service - each channel represents a business domain
+    this.userForm = this.channelFormService.createChannelModel(
+      this.CHANNEL_ID,
       UserFormSchema
       // Optional initial data: { firstName: 'John', lastName: 'Doe' }
     );
@@ -32,13 +32,13 @@ export class UserForm implements OnInit {
     this.isSubmitting = true;
 
     try {
-      const result = this.zodFormService.validateForm<UserFormType>(this.FORM_ID);
+      const result = this.channelFormService.validateChannelModel<UserFormType>(this.CHANNEL_ID);
 
       if (result.success) {
-        console.log('Form is valid!', result.data);
+        console.log('Channel validation successful!', result.data);
         alert('Form submitted successfully! Check console for data.');
       } else {
-        console.log('Form has errors:', result.errors);
+        console.log('Channel validation errors:', result.errors);
       }
     } finally {
       this.isSubmitting = false;
@@ -46,16 +46,16 @@ export class UserForm implements OnInit {
   }
 
   onReset(): void {
-    this.zodFormService.resetForm(this.FORM_ID);
+    this.channelFormService.resetChannelModel(this.CHANNEL_ID);
   }
 
   // Convenience methods for template
   getFieldErrors(fieldPath: string): string[] {
-    return this.zodFormService.getFieldErrors(this.FORM_ID, fieldPath);
+    return this.channelFormService.getChannelModelFieldErrors(this.CHANNEL_ID, fieldPath);
   }
 
   hasFieldError(fieldPath: string): boolean {
-    return this.zodFormService.hasFieldError(this.FORM_ID, fieldPath);
+    return this.channelFormService.hasChannelModelFieldError(this.CHANNEL_ID, fieldPath);
   }
 
   // Debug helpers

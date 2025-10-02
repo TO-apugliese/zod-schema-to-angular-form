@@ -2,9 +2,20 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+## Repository Purpose
+
+This is a **concept development and experimentation repository** used to develop and test new architectural patterns isolated from business application context. It serves as a testing ground for innovative approaches before integration into production applications.
+
 ## Project Overview
 
-This is a proof-of-concept Angular application demonstrating TypeScript-first schema validation using Zod with Angular reactive forms. The core concept bridges Zod schemas to Angular FormGroup validation, providing both compile-time type safety and runtime validation.
+This proof-of-concept demonstrates a **Channel-based Form Management System** using TypeScript-first schema validation with Zod and Angular reactive forms. The architecture is designed for multi-channel applications where each channel represents a distinct business domain.
+
+### Channel Concept
+- **Login Channel**: Authentication and user login forms
+- **Public Channel**: Publicly accessible forms (contact, registration, etc.)
+- **Agent Channel**: Internal agent/representative forms and workflows
+
+Each channel maintains its own schema-driven form model, enabling domain-specific validation rules and business logic while sharing the same underlying service infrastructure.
 
 ## Development Commands
 
@@ -29,30 +40,36 @@ ng generate component component-name
 ## Project Architecture
 
 ### Core Service Pattern
-The application uses a centralized `ZodFormService` that automatically converts Zod schemas into Angular reactive forms:
+The application uses a centralized `ChannelFormService` that manages multiple channel-specific forms, each automatically converted from Zod schemas into Angular reactive forms:
 
-- **ZodFormService** (`src/app/services/zod-form.service.ts`): Core service that creates FormGroups from Zod schemas, handles validation, and provides error management
-- **Schema Definitions** (`src/app/schemas/`): Zod schema definitions that serve as both TypeScript types and runtime validators
-- **Form Components** (`src/app/user-form/`): Components that consume the ZodFormService for type-safe form handling
+- **ChannelFormService** (`src/app/services/zod-form.service.ts`): Core service that manages multiple channels, creates channel-specific FormGroups from Zod schemas, handles validation, and provides error management
+- **Schema Definitions** (`src/app/schemas/`): Zod schema definitions that serve as both TypeScript types and runtime validators for specific business domains
+- **Form Components** (`src/app/user-form/`): Components that consume specific channels via ChannelFormService for type-safe form handling
 
 ### Key Service Methods
 ```typescript
-// Create form with Zod schema
-zodFormService.createForm<T>(formId: string, schema: ZodSchema, initialData?: Partial<T>): FormGroup
+// Create channel with Zod schema
+channelFormService.createChannel<T>(channelId: string, schema: ZodSchema, initialData?: Partial<T>): FormGroup
 
-// Validate form data
-zodFormService.validateForm<T>(formId: string): { success: boolean; data?: T; errors?: ValidationErrors }
+// Validate channel data
+channelFormService.validateChannel<T>(channelId: string): { success: boolean; data?: T; errors?: ValidationErrors }
 
-// Error handling
-zodFormService.getFieldErrors(formId: string, fieldPath: string): string[]
-zodFormService.hasFieldError(formId: string, fieldPath: string): boolean
+// Channel-specific error handling
+channelFormService.getChannelFieldErrors(channelId: string, fieldPath: string): string[]
+channelFormService.hasChannelFieldError(channelId: string, fieldPath: string): boolean
+channelFormService.resetChannel(channelId: string, newData?: any): void
 ```
 
-### Schema-First Development
-1. Define Zod schemas in `src/app/schemas/` with validation rules
-2. Use `z.infer<typeof Schema>` for TypeScript type generation
-3. Create forms via ZodFormService which handles both Angular validators and Zod runtime validation
-4. Complex validation logic uses Zod's `.refine()` method for cross-field validation
+### Library Migration Strategy
+This service is designed for eventual migration to a standalone Angular library that can be consumed across multiple applications. Each consuming application can register its own channels with domain-specific schemas while leveraging the shared form management infrastructure.
+
+### Schema-First Development Workflow
+1. Define domain-specific Zod schemas in `src/app/schemas/` with business validation rules
+2. Use `z.infer<typeof Schema>` for automatic TypeScript type generation
+3. Create channels via ChannelFormService which handles both Angular validators and Zod runtime validation
+4. Each channel represents a distinct business domain model with its own validation rules
+5. Complex validation logic uses Zod's `.refine()` method for cross-field validation
+6. Channels can be independently managed and validated without affecting other domains
 
 ### Angular Configuration
 - Uses standalone components (no NgModules)

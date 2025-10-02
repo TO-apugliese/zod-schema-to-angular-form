@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { FormControl, FormGroup, AbstractControl, ValidatorFn, Validators } from '@angular/forms';
 import { z, ZodSchema, ZodObject, ZodOptional, ZodNullable } from 'zod';
 
-interface FormRegistration<T = any> {
+interface ChannelRegistration<T = any> {
   formGroup: FormGroup;
   schema: ZodSchema<T>;
 }
@@ -10,51 +10,52 @@ interface FormRegistration<T = any> {
 @Injectable({
   providedIn: 'root'
 })
-export class ZodFormService {
-  private forms = new Map<string, FormRegistration>();
+export class ChannelFormService {
+  private channelModels = new Map<string, ChannelRegistration>();
 
   /**
-   * Creates a FormGroup from Zod schema
+   * Creates a channel-specific FormGroup from Zod schema
+   * Each channel represents a business domain (login, public area, agent area)
    */
-  createForm<T extends z.ZodRawShape>(
-    formId: string,
+  createChannelModel<T extends z.ZodRawShape>(
+    channelId: string,
     schema: ZodSchema,
     initialData?: Partial<any>
   ): FormGroup {
     // Extract the inner schema for FormGroup creation
     const baseSchema = schema instanceof z.ZodEffects ? schema._def.schema : schema;
-    const formGroup = this.createFormGroup(baseSchema as ZodObject<T>);
+    const formGroup = this.transformZodSchemaToFormGroup(baseSchema as ZodObject<T>);
 
     if (initialData) {
       formGroup.patchValue(initialData);
     }
 
-    this.forms.set(formId, { formGroup, schema });
+    this.channelModels.set(channelId, { formGroup, schema });
 
     return formGroup;
   }
 
   /**
-   * Validates form and returns typed result
+   * Validates channel data and returns typed result
    */
-  validateForm<T>(formId: string): { success: true; data: T } | { success: false; errors: { [key: string]: string[] } } {
-    const formState = this.forms.get(formId);
-    if (!formState) {
-      return { success: false, errors: { form: ['Form not found'] } };
+  validateChannelModel<T>(channelId: string): { success: true; data: T } | { success: false; errors: { [key: string]: string[] } } {
+    const channelState = this.channelModels.get(channelId);
+    if (!channelState) {
+      return { success: false, errors: { channel: ['Channel not found'] } };
     }
 
-    return this.validateFormWithSchema(formState.formGroup, formState.schema) as any;
+    return this.validateChannelModelWithSchema(channelState.formGroup, channelState.schema) as any;
   }
 
 
   /**
-   * Gets validation errors for specific field
+   * Gets validation errors for specific field in channel
    */
-  getFieldErrors(formId: string, fieldPath: string): string[] {
-    const formState = this.forms.get(formId);
-    if (!formState) return [];
+  getChannelModelFieldErrors(channelId: string, fieldPath: string): string[] {
+    const channelState = this.channelModels.get(channelId);
+    if (!channelState) return [];
 
-    const control = formState.formGroup.get(fieldPath);
+    const control = channelState.formGroup.get(fieldPath);
     if (!control || !control.errors) return [];
 
     const errors: string[] = [];
@@ -71,30 +72,30 @@ export class ZodFormService {
   }
 
   /**
-   * Checks if field has errors and is touched
+   * Checks if field has errors and is touched in channel
    */
-  hasFieldError(formId: string, fieldPath: string): boolean {
-    const formState = this.forms.get(formId);
-    if (!formState) return false;
+  hasChannelModelFieldError(channelId: string, fieldPath: string): boolean {
+    const channelState = this.channelModels.get(channelId);
+    if (!channelState) return false;
 
-    const control = formState.formGroup.get(fieldPath);
+    const control = channelState.formGroup.get(fieldPath);
     return control ? control.invalid && control.touched : false;
   }
 
   /**
-   * Resets form to initial values
+   * Resets channel form to initial values
    */
-  resetForm(formId: string, newData?: any): void {
-    const formState = this.forms.get(formId);
-    if (!formState) return;
+  resetChannelModel(channelId: string, newData?: any): void {
+    const channelState = this.channelModels.get(channelId);
+    if (!channelState) return;
 
-    formState.formGroup.reset(newData);
+    channelState.formGroup.reset(newData);
   }
 
   /**
    * Creates FormGroup from Zod schema
    */
-  private createFormGroup<T extends z.ZodRawShape>(schema: ZodObject<T>): FormGroup {
+  private transformZodSchemaToFormGroup<T extends z.ZodRawShape>(schema: ZodObject<T>): FormGroup {
     const controls: { [key: string]: AbstractControl } = {};
 
     for (const [key, zodField] of Object.entries(schema.shape)) {
@@ -110,7 +111,7 @@ export class ZodFormService {
   private createFormControl(zodField: ZodSchema): AbstractControl {
     // Handle nested objects
     if (zodField instanceof z.ZodObject) {
-      return this.createFormGroup(zodField);
+      return this.transformZodSchemaToFormGroup(zodField);
     }
 
     const validators: ValidatorFn[] = [];
@@ -122,7 +123,7 @@ export class ZodFormService {
     }
 
     // Add Zod validator
-    validators.push(this.createZodValidator(zodField));
+    validators.push(this.createFormControlValidator(zodField));
 
     return new FormControl('', validators);
   }
@@ -130,7 +131,7 @@ export class ZodFormService {
   /**
    * Creates Zod validator function using safeParse for better performance
    */
-  private createZodValidator(zodField: ZodSchema): ValidatorFn {
+  private createFormControlValidator(zodField: ZodSchema): ValidatorFn {
     return (control: AbstractControl) => {
       const value = control.value;
 
@@ -155,9 +156,9 @@ export class ZodFormService {
   }
 
   /**
-   * Validates form with Zod schema using safeParse for better performance and error handling
+   * Validates channel form with Zod schema using safeParse for better performance and error handling
    */
-  private validateFormWithSchema<T>(
+  private validateChannelModelWithSchema<T>(
     formGroup: FormGroup,
     schema: ZodSchema<T>
   ): { success: true; data: T } | { success: false; errors: { [key: string]: string[] } } {
